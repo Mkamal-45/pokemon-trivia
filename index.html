@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gotta Quiz ’EmAll</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-content">
+            <h1>Pokémon Trivia Challenge</h1>
+            <p class="subtitle">Test your Pokédex knowledge..</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="quiz-section" class="card" aria-labelledby="question-text">
+            <div class="status-bar">
+                <span id="question-counter" class="badge">Question 1 of 10</span>
+                <span id="live-score" class="badge badge-secondary">Score: 0</span>
+            </div>
+
+            <div class="progress-track" aria-hidden="true">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+
+            <figure class="question-media">
+                <!--from https://github.com/PokeAPI/sprites  -->
+                <img
+                    id="question-image" 
+                    src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10009.png"
+                    alt="Wash Rotom"
+                />
+            </figure>
+
+            <h2 id="question-text" class="question-title">
+                Loading Pokémon trivia question...
+            </h2>
+
+            <form id="answer-form" novalidate>
+                <div id="options-container" class="options-grid" role="radiogroup" aria-labelledby="question-text">
+                    <label class="option-card">
+                        <input type="radio" name="trivia-option" value="Option A" />
+                        <span>Q A</span>
+                    </label>
+                    <label class="option-card">
+                        <input type="radio" name="trivia-option" value="Option B" />
+                        <span>Q B</span>
+                    </label>
+                    <label class="option-card">
+                        <input type="radio" name="trivia-option" value="Option C" />
+                        <span>Q C</span>
+                    </label>
+                    <label class="option-card">
+                        <input type="radio" name="trivia-option" value="Option D" />
+                        <span>Q D</span>
+                    </label>
+                </div>
+
+                <p id="feedback-message" class="feedback" aria-live="polite"></p>
+
+                <div class="form-actions">
+                    <button type="submit" id="submit-answer-btn" class="btn btn-primary">
+                        Submit Answer
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section id="results-section" class="card results-card hidden" aria-live="polite">
+            <h2>Quiz Complete!</h2>
+            <p id="final-score-text" class="final-score">You scored ?? out of ???</p>
+            <p id="final-rank-text" class="final-rank">Trainer Rank: ???</p>
+            <button type="button" id="play-again-btn" class="btn btn-primary">
+                Play Again
+            </button>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>Pokémon Trivia Web App</p>
+    </footer>
+
+    <script src="questions.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
