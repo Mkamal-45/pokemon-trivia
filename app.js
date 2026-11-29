@@ -15,6 +15,11 @@ const optionsContainer = getElement("#options-container");
 const feedbackMessage = getElement("#feedback-message");
 const answerForm = getElement('#answer-form');
 const submitAnsBtn= getElement('#submit-answer-btn');
+const quizSection =getElement("#quiz-section");
+const resultsSection = getElement("#results-section");
+const finalScoreText = getElement("#final-score-text");
+const finalRankText= getElement("#final-rank-text");
+const playAgainBtn =getElement("#play-again-btn");
 
 function loadQuestions() {
     return [...TRIVIA_QUESTIONS];
@@ -105,9 +110,39 @@ function advanceToNextQuestion() {
         renderQuestion(activeQuestions[currentQuestionIndex],
         currentQuestionIndex,QUESTIONS_PER_ROUND);
     } else {
-        feedbackMessage.textContent = `Round finished! Final Score: ${score} / ${QUESTIONS_PER_ROUND}`;
-        feedbackMessage.className = "feedback correct";
+        //feedbackMessage.textContent = `Round finished! Final Score: ${score} / ${QUESTIONS_PER_ROUND}`;
+        //feedbackMessage.className = "feedback correct";
+        showResults();
     }
+
+};
+
+function getTrainerRank(finalScore) {
+    if (finalScore === QUESTIONS_PER_ROUND) {
+        return "Pokémon Master";
+    }
+    if (finalScore >= 8) {
+        return "Battle Tycoon";
+    }
+    if (finalScore >= 5) {
+        return "Ace Trainer";
+    }
+    return "Youngster";
+
+};
+
+function showResults() {
+    quizSection.classList.add("hidden");
+    resultsSection.classList.remove("hidden");
+
+    finalScoreText.textContent = `You scored ${score} out of ${QUESTIONS_PER_ROUND}!`;
+    finalRankText.textContent = `Trainer Rank: ${getTrainerRank(score)}`;
+}
+
+function resetGame() {
+    resultsSection.classList.add("hidden");
+    quizSection.classList.remove("hidden");
+    initGame();
 
 };
 
@@ -127,4 +162,5 @@ function initGame() {
 
 
 answerForm.addEventListener("submit", handleAnswerSubmit);
+playAgainBtn.addEventListener("click", resetGame);
 document.addEventListener("DOMContentLoaded", initGame);
