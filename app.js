@@ -4,6 +4,7 @@ const QUESTIONS_PER_ROUND= 10;
 let activeQuestions= [];
 let currentQuestionIndex= 0;
 let score = 0;
+let isTransitioning= false;
 
 const questionCounter = getElement("#question-counter");
 const liveScore = getElement("#live-score");
@@ -12,6 +13,8 @@ const questionImage = getElement("#question-image");
 const questionText = getElement("#question-text");
 const optionsContainer = getElement("#options-container");
 const feedbackMessage = getElement("#feedback-message");
+const answerForm = getElement('#answer-form');
+const submitAnsBtn= getElement('#submit-answer-btn');
 
 function loadQuestions() {
     return [...TRIVIA_QUESTIONS];
@@ -28,6 +31,8 @@ function shuffleArray(array) {
 }
 
 function renderQuestion(questionObj, index, total) {
+    isTransitioning = false;
+    submitAnsBtn.disabled= false;
     questionCounter.textContent = `Question ${index + 1} of ${total}`;
     liveScore.textContent = `Score: ${score}`;
     if (progressFill) {
@@ -60,6 +65,51 @@ function renderQuestion(questionObj, index, total) {
     });
 }
 
+function handleAnswerSubmit(event) {
+    event.preventDefault();
+    if (isTransitioning) {
+        return;
+    }
+    const selectedRadio = document.querySelector('input[name="trivia-option"]:checked');
+
+    if (!selectedRadio) {
+        feedbackMessage.textContent = "Please select an answer before submitting.";
+        feedbackMessage.className = "feedback warning";
+        return;
+    }
+
+    isTransitioning = true;
+    submitAnsBtn.disabled = true;
+
+    const currentQuestion = activeQuestions[currentQuestionIndex];
+    const userAnswer = selectedRadio.value;
+
+    if (userAnswer === currentQuestion.correctAnswer) {
+        score += 1;
+        liveScore.textContent = `Score: ${score}`;
+        feedbackMessage.textContent = "Correct! Well done, Trainer.";
+        feedbackMessage.className = "feedback correct";
+    } else {
+        feedbackMessage.textContent = `Incorrect! The correct answer was: ${currentQuestion.correctAnswer}`;
+        feedbackMessage.className = "feedback incorrect";
+    }
+
+    setTimeout(advanceToNextQuestion, 1200); //move to the new question after feedback!!!
+
+};
+
+function advanceToNextQuestion() {
+    currentQuestionIndex+= 1;
+
+    if (currentQuestionIndex < activeQuestions.length) {
+        renderQuestion(activeQuestions[currentQuestionIndex],
+        currentQuestionIndex,QUESTIONS_PER_ROUND);
+    } else {
+        feedbackMessage.textContent = `Round finished! Final Score: ${score} / ${QUESTIONS_PER_ROUND}`;
+        feedbackMessage.className = "feedback correct";
+    }
+
+};
 
 
 function initGame() {
@@ -75,4 +125,6 @@ function initGame() {
     );
 }
 
+
+answerForm.addEventListener("submit", handleAnswerSubmit);
 document.addEventListener("DOMContentLoaded", initGame);
