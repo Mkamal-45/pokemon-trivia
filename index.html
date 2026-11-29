@@ -39,27 +39,8 @@
             </h2>
 
             <form id="answer-form" novalidate>
-                <div id="options-container" class="options-grid" role="radiogroup" aria-labelledby="question-text">
-                    <label class="option-card">
-                        <input type="radio" name="trivia-option" value="Option A" />
-                        <span> A</span>
-                    </label>
-                    <label class="option-card">
-                        <input type="radio" name="trivia-option" value="Option B" />
-                        <span> B</span>
-                    </label>
-                    <label class="option-card">
-                        <input type="radio" name="trivia-option" value="Option C" />
-                        <span> C</span>
-                    </label>
-                    <label class="option-card">
-                        <input type="radio" name="trivia-option" value="Option D" />
-                        <span> D</span>
-                    </label>
-                </div>
-
+                <div id="options-container" class="options-grid" role="radiogroup" aria-labelledby="question-text"></div>
                 <p id="feedback-message" class="feedback" aria-live="polite"></p>
-
                 <div class="form-actions">
                     <button type="submit" id="submit-answer-btn" class="btn btn-primary">
                         Submit Answer
@@ -76,6 +57,71 @@
                 Play Again
             </button>
         </section>
+        <section id="add-question-section" class="card add-question-card" aria-labelledby="add-question-heading">
+            <h2 id="add-question-heading">Add a New Pokémon Question</h2>
+            <p class="section-description">
+                Expand the trivia pool with your own question. All fields marked with * are required.
+            </p>
+
+            <form id="add-question-form" novalidate>
+                <div class="form-group">
+                    <label for="new-question-text">Question Text *</label>
+                    <input
+                        type="text" id="new-question-text"
+                        name="new-question-text" placeholder="e.g., Which Pokémon is known as the Genetic Pokémon?" required
+                    />
+                </div>
+
+                <div class="options-input-grid">
+                    <div class="form-group">
+                        <label for="option-input-1">Option 1 *</label>
+                        <input type="text" id="option-input-1" placeholder="First answer choice" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="option-input-2">Option 2 *</label>
+                        <input type="text" id="option-input-2" placeholder="Second answer choice" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="option-input-3">Option 3 *</label>
+                        <input type="text" id="option-input-3" placeholder="Third answer choice" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="option-input-4">Option 4 *</label>
+                        <input type="text" id="option-input-4" placeholder="Fourth answer choice" required />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="correct-answer-select">Correct Answer *</label>
+                    <select id="correct-answer-select" name="correct-answer-select" required>
+                        <option value="">Select the correct option</option>
+                        <option value="0">Option 1</option>
+                        <option value="1">Option 2</option>
+                        <option value="2">Option 3</option>
+                        <option value="3">Option 4</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-image-url">
+                        Pokémon Image URL <span class="optional-tag">..</span>
+                    </label>
+                    <input
+                        type="url" id="new-image-url" name="new-image-url"
+                        placeholder="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png"
+                    />
+                </div>
+
+                <p id="form-validation-message" class="feedback" aria-live="polite"></p>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-secondary">Add Question to Pool</button>
+                </div>
+            </form>
+        </section>
+
     </main>
 
     <footer class="site-footer">
