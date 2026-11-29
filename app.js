@@ -17,6 +17,15 @@ function loadQuestions() {
     return [...TRIVIA_QUESTIONS];
 }
 
+function shuffleArray(array) {
+    const shuffled= [...array];
+    for (let i= shuffled.length - 1; i > 0; i--) {
+        const randomIndex= Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[randomIndex]]= [shuffled[randomIndex], shuffled[i]];
+    }
+
+    return shuffled;
+}
 
 function renderQuestion(questionObj, index, total) {
     questionCounter.textContent = `Question ${index + 1} of ${total}`;
@@ -52,9 +61,10 @@ function renderQuestion(questionObj, index, total) {
 }
 
 
+
 function initGame() {
     const allQuestions = loadQuestions();
-    activeQuestions = allQuestions.slice(0, QUESTIONS_PER_ROUND);
+    activeQuestions = shuffleArray(allQuestions).slice(0, QUESTIONS_PER_ROUND);
     currentQuestionIndex = 0;
     score = 0;
 
