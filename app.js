@@ -1,6 +1,7 @@
 "use strict";
 const getElement = selector => document.querySelector(selector);
 const QUESTIONS_PER_ROUND= 10;
+const STORAGE_KEY= 'pkmn trivia custom questions'
 const DEFAULT_QUESTION_IMAGE ="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png";
 let customQuestions = [];
 let activeQuestions= [];
@@ -32,9 +33,31 @@ const correctAnswerSelect = getElement("#correct-answer-select");
 const newImageUrl= getElement("#new-image-url");
 const formValidationMessage= getElement("#form-validation-message");
 
+function getStoredQuestions() {
+    try {
+        const rawData =localStorage.getItem(STORAGE_KEY);
+        if (!rawData) {
+        return [];
+        }
+        const parsedData = JSON.parse(rawData);
+        return Array.isArray(parsedData) ? parsedData : [];
+    } catch (error) {
+        console.error("Failed to read custom questions from localStorage:", error);
+        return [];
+    }
+
+};
+
+function saveQuestionToStorage(newQuestionObj) {
+    const existingStored = getStoredQuestions();
+    existingStored.push(newQuestionObj);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(existingStored));
+};
+
 function loadQuestions() {
-    return [...TRIVIA_QUESTIONS, ...customQuestions];
-}
+    const storedQuestions= getStoredQuestions();
+    return [...TRIVIA_QUESTIONS, ...storedQuestions];
+};
 
 function shuffleArray(array) {
     const shuffled= [...array];
@@ -84,7 +107,8 @@ function renderQuestion(questionObj, index, total) {
         label.appendChild(spanText);
         optionsContainer.appendChild(label);
     });
-}
+
+};
 
 function handleAnswerSubmit(event) {
     event.preventDefault();
@@ -225,10 +249,12 @@ function handleAddQuestionSubmit(event) {
         imageAlt: `Custom Pokémon trivia artwork for: ${questionText}`
     };
 
-    customQuestions.push(newQuestionObj);
+    //customQuestions.push(newQuestionObj);
+    saveQuestionToStorage(newQuestionObj);
     addQuestionForm.reset();
 
-    formValidationMessage.textContent ="Question added! It will appear in future rounds.";
+    const updatedPoolSize= loadQuestions().length;
+    formValidationMessage.textContent =`Question saved to localStorage! Total pool is now ${updatedPoolSize} questions.`;
     formValidationMessage.className ="feedback correct";
 
 };
@@ -246,7 +272,6 @@ function initGame() {
         QUESTIONS_PER_ROUND
     );
 }
-
 
 answerForm.addEventListener("submit", handleAnswerSubmit);
 playAgainBtn.addEventListener("click", resetGame);
