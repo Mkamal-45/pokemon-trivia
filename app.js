@@ -1,6 +1,8 @@
 "use strict";
 const getElement = selector => document.querySelector(selector);
 const QUESTIONS_PER_ROUND= 10;
+const DEFAULT_QUESTION_IMAGE ="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png";
+let customQuestions = [];
 let activeQuestions= [];
 let currentQuestionIndex= 0;
 let score = 0;
@@ -20,9 +22,18 @@ const resultsSection = getElement("#results-section");
 const finalScoreText = getElement("#final-score-text");
 const finalRankText= getElement("#final-rank-text");
 const playAgainBtn =getElement("#play-again-btn");
+const addQuestionForm = getElement("#add-question-form");
+const newQuestionText = getElement("#new-question-text");
+const optionInput1 = getElement("#option-input-1");
+const optionInput2 = getElement("#option-input-2");
+const optionInput3 = getElement("#option-input-3");
+const optionInput4 = getElement("#option-input-4");
+const correctAnswerSelect = getElement("#correct-answer-select");
+const newImageUrl= getElement("#new-image-url");
+const formValidationMessage= getElement("#form-validation-message");
 
 function loadQuestions() {
-    return [...TRIVIA_QUESTIONS];
+    return [...TRIVIA_QUESTIONS, ...customQuestions];
 }
 
 function shuffleArray(array) {
@@ -44,8 +55,13 @@ function renderQuestion(questionObj, index, total) {
         const progressPercent = ((index + 1) / total) * 100;
         progressFill.style.width = `${progressPercent}%`;
     }
-    questionImage.src = questionObj.imageUrl;
-    questionImage.alt = questionObj.imageAlt;
+
+    questionImage.onerror=()=>{
+        questionImage.src= DEFAULT_QUESTION_IMAGE;
+    };
+
+    questionImage.src = questionObj.imageUrl || DEFAULT_QUESTION_IMAGE;
+    questionImage.alt = questionObj.imageAlt || "PKMN trivia illustration";
     questionText.textContent = questionObj.question;
     optionsContainer.innerHTML = "";
     feedbackMessage.textContent = "";
@@ -146,6 +162,77 @@ function resetGame() {
 
 };
 
+function validateQuestionForm(questionText, options, correctIndex, imageUrl) {
+    if (!questionText) {
+        return {isValid: false, errorMessage: "Please enter the trivia question text."};
+    }
+
+    const hasEmptyOption = options.some((opt) => opt.length === 0);
+    if (hasEmptyOption) {
+        return {isValid: false, errorMessage: "All 4 answer options must be filled out."};
+    }
+
+    const uniqueOptions = new Set(options.map((opt) => opt.toLowerCase()));
+    if (uniqueOptions.size < options.length) {
+        return {isValid: false, errorMessage: "All 4 answer options must be unique."};
+    }
+
+    if (correctIndex === "") {
+        return {isValid: false,errorMessage: "Please select which option is the correct answer."};
+    }
+
+    if (imageUrl && !/^https?:\/\/.+/i.test(imageUrl)) {
+        return {isValid: false,errorMessage: "Image URL must start with http:// or https:// (or leave it blank)."};
+    }
+
+    return {isValid: true, errorMessage: "" };
+
+
+};
+
+function handleAddQuestionSubmit(event) {
+    event.preventDefault();
+
+    const questionText = newQuestionText.value.trim();
+    const options = [
+        optionInput1.value.trim(),
+        optionInput2.value.trim(),
+        optionInput3.value.trim(),
+        optionInput4.value.trim()
+    ];
+    const correctIndex = correctAnswerSelect.value;
+    const rawImageUrl = newImageUrl.value.trim();
+
+    const validation = validateQuestionForm(
+        questionText,
+        options,
+        correctIndex,
+        rawImageUrl
+    );
+
+    if (!validation.isValid) {
+        formValidationMessage.textContent = validation.errorMessage;
+        formValidationMessage.className = "feedback incorrect";
+        return;
+    }
+
+    const newQuestionObj = {
+        id: Date.now(),
+        question: questionText,
+        options: options,
+        correctAnswer: options[Number(correctIndex)],
+        imageUrl: rawImageUrl || DEFAULT_QUESTION_IMAGE,
+        imageAlt: `Custom Pokémon trivia artwork for: ${questionText}`
+    };
+
+    customQuestions.push(newQuestionObj);
+    addQuestionForm.reset();
+
+    formValidationMessage.textContent ="Question added! It will appear in future rounds.";
+    formValidationMessage.className ="feedback correct";
+
+};
+
 
 function initGame() {
     const allQuestions = loadQuestions();
@@ -163,4 +250,5 @@ function initGame() {
 
 answerForm.addEventListener("submit", handleAnswerSubmit);
 playAgainBtn.addEventListener("click", resetGame);
+addQuestionForm.addEventListener("submit", handleAddQuestionSubmit);
 document.addEventListener("DOMContentLoaded", initGame);

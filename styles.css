@@ -44,6 +44,22 @@ body {
     font-weight: bold;
 }
 
+.progress-track {
+    width: 100%;
+    height: 8px;
+    background-color: #e5e7eb;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+}
+
+.progress-fill {
+    width: 10%;
+    height: 100%;
+    background-color: #ea580c;
+    transition: width 0.3s ease;
+}
+
 
 .question-media {
     text-align: center;
@@ -201,5 +217,5 @@ body {
     .options-input-grid {
         grid-template-columns: 1fr 1fr;
     }
-    
+
 }
