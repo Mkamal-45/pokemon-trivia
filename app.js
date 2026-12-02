@@ -32,6 +32,10 @@ const optionInput4 = getElement("#option-input-4");
 const correctAnswerSelect = getElement("#correct-answer-select");
 const newImageUrl= getElement("#new-image-url");
 const formValidationMessage= getElement("#form-validation-message");
+const defaultImgPreview = getElement("#default-img-preview");
+if (defaultImgPreview) {
+    defaultImgPreview.src = DEFAULT_QUESTION_IMAGE;
+}
 
 function getStoredQuestions() {
     try {
